@@ -1,0 +1,7 @@
+{
+  "name": "softbooks-postgres",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.cjs" },
+  "dependencies": { "nodemailer": "^10.6.6", "pg": "^8.16.3" }
+}

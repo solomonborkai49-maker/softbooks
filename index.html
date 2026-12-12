@@ -1,0 +1,2115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      SoftBooks by Software Vala Liberia — Financial Management & POS
+    </title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+      /* ============================================================
+   SoftBooks — NAVY BLUE THEME
+   Customize colors here (VS Code friendly: all variables at top)
+   ============================================================ */
+      :root {
+        --navy-950: #07182f;
+        --navy-900: #102d50; /* primary dark */
+        --navy-800: #173f70;
+        --navy-700: #20558f;
+        --navy-600: #2d6eae;
+        --navy-500: #4d87c2;
+        --navy-400: #80a8d4;
+        --navy-300: #afc7e5;
+        --navy-200: #cad8eb;
+        --navy-100: #e4edf8;
+        --navy-50: #f5f8fc;
+        --accent: #8eb8e8; /* bright cyan accent */
+        --gold: #f5b942; /* highlight */
+        --green: #22c55e;
+        --red: #ef4444;
+        --bg: #f3f6fb;
+        --card: #ffffff;
+        --text: #142842;
+        --muted: #60738d;
+        --radius: 14px;
+        --shadow: 0 4px 18px rgba(10, 31, 61, 0.1);
+        --sidebar-w: 248px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      /* ---------- LOGIN ---------- */
+      #loginScreen {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(
+          135deg,
+          var(--navy-950),
+          var(--navy-800) 55%,
+          var(--navy-600)
+        );
+      }
+      .login-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 38px 40px;
+        width: 400px;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+      }
+      .login-card .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+      .logo-badge {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--navy-700), var(--navy-500));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 20px;
+      }
+      .login-card h1 {
+        font-size: 20px;
+        color: var(--navy-900);
+      }
+      .login-card p.sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 22px;
+      }
+      .field {
+        margin-bottom: 14px;
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--navy-800);
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1.5px solid var(--navy-200);
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+      }
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--navy-500);
+        box-shadow: 0 0 0 3px rgba(42, 99, 173, 0.15);
+      }
+      .btn {
+        border: none;
+        cursor: pointer;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.2s;
+        font-size: 14px;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--navy-700), var(--navy-500));
+        color: #fff;
+        padding: 12px;
+        width: 100%;
+      }
+      .btn-primary:hover {
+        filter: brightness(1.12);
+      }
+      .demo-hint {
+        margin-top: 16px;
+        background: var(--navy-50);
+        border: 1px dashed var(--navy-300);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: var(--navy-700);
+      }
+      .demo-hint b {
+        color: var(--navy-900);
+      }
+
+      /* ---------- LAYOUT ---------- */
+      #app {
+        display: none;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        background: linear-gradient(180deg, var(--navy-950), var(--navy-900));
+        color: #dbe8f7;
+        display: flex;
+        flex-direction: column;
+        z-index: 50;
+      }
+      .sidebar .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 20px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .sidebar .brand span {
+        font-weight: 700;
+        font-size: 17px;
+      }
+      .sidebar .brand small {
+        display: block;
+        font-size: 10px;
+        color: var(--navy-300);
+        letter-spacing: 1.5px;
+      }
+      .nav {
+        padding: 14px 10px;
+        flex: 1;
+        overflow-y: auto;
+      }
+      .nav-title {
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: var(--navy-400);
+        padding: 12px 12px 6px;
+        text-transform: uppercase;
+      }
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: #c9dcf1;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 2px;
+        transition: 0.15s;
+        cursor: pointer;
+      }
+      .nav a:hover {
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .nav a.active {
+        background: linear-gradient(90deg, var(--navy-600), var(--navy-700));
+        color: #fff;
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      .nav a .ico {
+        width: 20px;
+        text-align: center;
+      }
+      .sidebar .user-chip {
+        margin: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--navy-500));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #fff;
+      }
+      .user-chip .nm {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .user-chip .rl {
+        font-size: 11px;
+        color: var(--navy-300);
+      }
+
+      .main {
+        margin-left: var(--sidebar-w);
+        min-height: 100vh;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--navy-100);
+        padding: 14px 28px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .topbar h2 {
+        font-size: 18px;
+        color: var(--navy-900);
+      }
+      .live-clock {
+        margin-left: auto;
+        text-align: right;
+      }
+      .live-clock .time {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--navy-800);
+        font-variant-numeric: tabular-nums;
+      }
+      .live-clock .date {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--navy-100);
+        color: var(--navy-800);
+        padding: 5px 12px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        animation: pulse 1.6s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      .content {
+        padding: 26px 28px;
+      }
+      .page {
+        display: none;
+        animation: fadeIn 0.3s;
+      }
+      .page.active {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ---------- CARDS & GRID ---------- */
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      }
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .kpi {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        position: relative;
+        overflow: hidden;
+      }
+      .kpi::after {
+        content: "";
+        position: absolute;
+        right: -30px;
+        top: -30px;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(42, 99, 173, 0.14),
+          transparent 70%
+        );
+      }
+      .kpi .lbl {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+      .kpi .val {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--navy-900);
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi .chg {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .kpi .chg.up {
+        color: var(--green);
+      }
+      .kpi .chg.dn {
+        color: var(--red);
+      }
+      .kpi .ico-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        background: linear-gradient(135deg, var(--navy-700), var(--navy-500));
+        color: #fff;
+        margin-bottom: 4px;
+      }
+      .two-col {
+        grid-template-columns: 2fr 1fr;
+        margin-top: 18px;
+      }
+      @media (max-width: 1000px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ---------- TABLES ---------- */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      th {
+        text-align: left;
+        padding: 11px 12px;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        border-bottom: 2px solid var(--navy-100);
+      }
+      td {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--navy-50);
+        color: var(--text);
+      }
+      tr:hover td {
+        background: var(--navy-50);
+      }
+      .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .b-paid {
+        background: #e7f8ee;
+        color: #15803d;
+      }
+      .b-due {
+        background: #fef3e2;
+        color: #b45309;
+      }
+      .b-over {
+        background: #feecec;
+        color: #b91c1c;
+      }
+      .b-draft {
+        background: var(--navy-100);
+        color: var(--navy-800);
+      }
+      .b-admin {
+        background: var(--navy-700);
+        color: #fff;
+      }
+      .b-super {
+        background: linear-gradient(90deg, var(--navy-800), var(--navy-600));
+        color: var(--gold);
+      }
+      .b-user {
+        background: var(--navy-200);
+        color: var(--navy-900);
+      }
+      .t-right {
+        text-align: right;
+      }
+      .money {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+
+      /* ---------- MODAL & FORMS ---------- */
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 12, 27, 0.55);
+        backdrop-filter: blur(3px);
+        z-index: 90;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-bg.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 18px;
+        width: 560px;
+        max-width: 94vw;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 26px 28px;
+        animation: fadeIn 0.25s;
+      }
+      .modal h3 {
+        color: var(--navy-900);
+        margin-bottom: 18px;
+        font-size: 17px;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .btn-navy {
+        background: linear-gradient(135deg, var(--navy-700), var(--navy-500));
+        color: #fff;
+        padding: 10px 18px;
+      }
+      .btn-navy:hover {
+        filter: brightness(1.12);
+      }
+      .btn-ghost {
+        background: var(--navy-100);
+        color: var(--navy-800);
+        padding: 10px 16px;
+      }
+      .btn-danger {
+        background: #feecec;
+        color: #b91c1c;
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      .toolbar h3 {
+        color: var(--navy-900);
+        font-size: 17px;
+        margin-right: auto;
+      }
+      .search {
+        padding: 9px 14px;
+        border: 1.5px solid var(--navy-200);
+        border-radius: 10px;
+        font-size: 13px;
+        min-width: 220px;
+        outline: none;
+      }
+      .search:focus {
+        border-color: var(--navy-500);
+      }
+      .empty {
+        padding: 36px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--navy-900);
+        color: #fff;
+        padding: 13px 20px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        z-index: 200;
+        display: none;
+        font-size: 14px;
+        border-left: 4px solid var(--accent);
+      }
+      canvas {
+        max-width: 100%;
+      }
+      .report-box {
+        background: var(--navy-50);
+        border: 1px solid var(--navy-100);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .report-box h4 {
+        color: var(--navy-800);
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+      .hr {
+        border: none;
+        border-top: 1px solid var(--navy-100);
+        margin: 14px 0;
+      }
+    </style>
+    <link rel="stylesheet" href="softbooks.css" />
+    <meta
+      name="description"
+      content="SoftBooks by Software Vala Liberia: financial management and point of sale for Liberian businesses and businesses around the world."
+    />
+  </head>
+  <body>
+    <div id="website" class="site">
+      <div class="announcement">
+        Built in Liberia. Built for businesses everywhere.
+        <span>Meet SoftBooks →</span>
+      </div>
+      <header class="site-wrap site-nav">
+        <a class="wordmark" href="#" aria-label="SoftBooks home"
+          ><em>sb</em>SoftBooks</a
+        >
+        <nav class="site-links" aria-label="Website navigation">
+          <a href="#features">Features</a
+          ><a href="#how-it-works">How it works</a
+          ><a href="#resources">Resources</a>
+        </nav>
+        <div class="site-nav-actions">
+          <button class="text-btn" onclick="showSignIn()">Sign in ↗</button
+          ><button class="site-btn" onclick="showSignIn()">
+            Explore SoftBooks <span>→</span>
+          </button>
+        </div>
+      </header>
+      <main>
+        <section class="hero">
+          <div class="site-wrap hero-grid">
+            <div class="hero-copy">
+              <div class="eyebrow">From Liberia. For your business.</div>
+              <h1>
+                Big ambitions.<br />Better books.<br /><span
+                  >Built for you.</span
+                >
+              </h1>
+              <p>
+                Built by Software Vala Liberia, a Liberian software development
+                company, SoftBooks brings invoices, expenses, point of sale, and
+                financial insights together for businesses in Liberia and around
+                the world.
+              </p>
+              <div class="hero-buttons">
+                <button class="site-btn" onclick="showSignIn()">
+                  Get started <span>→</span></button
+                ><button class="site-btn outline" onclick="enterDemo()">
+                  Explore the demo
+                </button>
+              </div>
+              <div class="hero-note">
+                <span>✓ All core features included</span
+                ><span>✓ No credit card needed</span>
+              </div>
+            </div>
+            <div
+              class="product-stage"
+              aria-label="Illustrative SoftBooks dashboard preview"
+            >
+              <div class="preview-window">
+                <div class="preview-header">
+                  <span>● SoftBooks</span
+                  ><small>Your business, at a glance</small>
+                </div>
+                <div class="preview-body">
+                  <div class="preview-side">
+                    <strong>Overview</strong>Sales & invoices<br />Expenses<br />Customers<br />Reports<br />Settings
+                  </div>
+                  <div class="preview-content">
+                    <h3>A clearer picture.</h3>
+                    <p>Everything you need to keep moving.</p>
+                    <div class="preview-stats">
+                      <div>
+                        <small>MONEY IN</small><b>$33,850</b
+                        ><i>Paid invoices</i>
+                      </div>
+                      <div>
+                        <small>MONEY OUT</small><b>$10,540</b
+                        ><i>Tracked expenses</i>
+                      </div>
+                    </div>
+                    <small style="font-size: 10px">Income & expenses</small>
+                    <div class="preview-chart" aria-hidden="true">
+                      <span style="--h: 38%"></span
+                      ><span style="--h: 27%"></span
+                      ><span style="--h: 58%"></span
+                      ><span style="--h: 36%"></span
+                      ><span style="--h: 47%"></span
+                      ><span style="--h: 29%"></span
+                      ><span style="--h: 72%"></span
+                      ><span style="--h: 45%"></span
+                      ><span style="--h: 88%"></span
+                      ><span style="--h: 51%"></span
+                      ><span style="--h: 98%"></span
+                      ><span style="--h: 58%"></span>
+                    </div>
+                    <div class="chart-labels">
+                      <span>Apr</span><span>May</span><span>Jun</span
+                      ><span>Jul</span><span>Aug</span><span>Sep</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="floating-payment">
+                <div class="payment-check">✓</div>
+                <div>
+                  <b style="font-size: 13px">More clarity. Less busywork.</b
+                  ><small>Your finances, all in one place.</small>
+                </div>
+              </div>
+              <p class="preview-caption">
+                Illustrative preview · explore working features in the demo
+              </p>
+            </div>
+          </div>
+        </section>
+        <div class="feature-strip">
+          <div class="site-wrap strip-items">
+            <span><b>✓</b> Invoices & payments</span
+            ><span><b>✓</b> Bills & expenses</span
+            ><span><b>✓</b> Customers & vendors</span
+            ><span><b>✓</b> Financial reports</span>
+          </div>
+        </div>
+        <section id="features" class="site-section site-wrap">
+          <div class="section-heading">
+            <div class="eyebrow">Less juggling. More doing.</div>
+            <h2>Everything your books need.<br />All working together.</h2>
+            <p>
+              From the first invoice to the bigger picture, find your daily
+              financial tools in one familiar workspace.
+            </p>
+          </div>
+          <div
+            class="feature-tabs"
+            role="tablist"
+            aria-label="Explore features"
+          >
+            <button
+              role="tab"
+              id="tab-invoices"
+              aria-controls="featurePanel"
+              aria-selected="true"
+              onclick="selectFeature('invoices')"
+            >
+              Invoices & sales</button
+            ><button
+              role="tab"
+              id="tab-bills"
+              aria-controls="featurePanel"
+              aria-selected="false"
+              onclick="selectFeature('bills')"
+            >
+              Bills & expenses</button
+            ><button
+              role="tab"
+              id="tab-reports"
+              aria-controls="featurePanel"
+              aria-selected="false"
+              onclick="selectFeature('reports')"
+            >
+              Reports & insights</button
+            ><button
+              role="tab"
+              id="tab-users"
+              aria-controls="featurePanel"
+              aria-selected="false"
+              onclick="selectFeature('users')"
+            >
+              Books & team
+            </button>
+          </div>
+          <div
+            id="featurePanel"
+            class="feature-detail"
+            role="tabpanel"
+            aria-labelledby="tab-invoices"
+          ></div>
+        </section>
+        <section id="how-it-works" class="site-section workflow-section">
+          <div class="site-wrap">
+            <div class="section-heading">
+              <div class="eyebrow">A simpler way forward</div>
+              <h2>From getting started<br />to getting things done.</h2>
+              <p>
+                A straightforward workflow that keeps your business in view.
+              </p>
+            </div>
+            <div class="steps">
+              <article>
+                <div class="step-number">01</div>
+                <h3>Make yourself at home</h3>
+                <p>
+                  Open your workspace and personalize company settings,
+                  currency, and your chart of accounts.
+                </p>
+              </article>
+              <article>
+                <div class="step-number">02</div>
+                <h3>Bring your books together</h3>
+                <p>
+                  Add customers and vendors, create invoices, record bills, and
+                  keep track of what is paid or outstanding.
+                </p>
+              </article>
+              <article>
+                <div class="step-number">03</div>
+                <h3>See where you stand</h3>
+                <p>
+                  Watch totals update as you work. Review journals, profit and
+                  loss, and outstanding balances in your reports.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section id="resources" class="site-section site-wrap">
+          <div class="section-heading">
+            <div class="eyebrow">Good questions. Clear answers.</div>
+            <h2>Get to know SoftBooks.</h2>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>What is included in SoftBooks?</summary>
+              <p>
+                The workspace includes a dashboard, chart of accounts, invoices,
+                bills, customers, vendors, journal entries, four financial
+                reports, user management, and company settings.
+              </p>
+            </details>
+            <details>
+              <summary>How do real-time updates work?</summary>
+              <p>
+                Transactions refresh your dashboard and reports immediately.
+                This version saves data in this browser and synchronizes open
+                tabs on the same website. Shared cloud data, secure accounts,
+                bank feeds, and online payment processing require backend
+                services and are not connected in this demo.
+              </p>
+            </details>
+            <details>
+              <summary>Can I try different user roles?</summary>
+              <p>
+                Yes. The demo sign-in lets you explore Super Admin, Admin, and
+                Standard User views. These are demonstration roles, not secure
+                online accounts. Use sample information only.
+              </p>
+            </details>
+            <details>
+              <summary>How do I create my first invoice?</summary>
+              <p>
+                Enter the demo, open Customers to add a customer, then choose
+                Invoices → New Invoice. Add an amount and due date. Record
+                payment when it arrives, then review your updated dashboard.
+              </p>
+            </details>
+          </div>
+        </section>
+        <div class="site-wrap">
+          <section class="site-cta">
+            <div>
+              <h2>Your next chapter starts here.</h2>
+              <p>
+                Bring a little more clarity to your business with SoftBooks.
+              </p>
+            </div>
+            <button class="site-btn" onclick="showSignIn()">
+              Explore your workspace →
+            </button>
+          </section>
+          <footer class="site-footer">
+            <a class="wordmark" href="#"><em>sb</em>SoftBooks</a>
+            <p>
+              A product of Software Vala Liberia.<br />Developed in Liberia for
+              businesses worldwide. · Browser demo
+            </p>
+            <p>© 2026 Software Vala Liberia</p>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <!-- ================= LOGIN ================= -->
+    <div id="loginScreen">
+      <div class="login-card">
+        <div class="logo">
+          <div class="logo-badge">SB</div>
+          <div>
+            <h1>SoftBooks</h1>
+            <p class="sub">By Software Vala Liberia</p>
+          </div>
+        </div>
+        <h2>Welcome to SoftBooks</h2>
+        <p class="auth-sub">Choose a demo workspace to continue.</p>
+        <div class="field">
+          <label for="loginRole">Explore as</label>
+          <select id="loginRole">
+            <option value="super">Super Admin</option>
+            <option value="admin">Admin</option>
+            <option value="user">Standard User</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="enterDemo()">
+          Continue to SoftBooks →
+        </button>
+        <div class="demo-hint">
+          <b>Demo workspace</b><br />Explore with sample data. Changes are saved
+          in this browser. Role selection is for demonstration; this is not a
+          secure account sign-in.
+        </div>
+        <button class="auth-back" onclick="showWebsite()">
+          ← Back to SoftBooks
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= APP ================= -->
+    <div id="app">
+      <div class="sidebar">
+        <div class="brand">
+          <div class="logo-badge">SB</div>
+          <div>
+            <span>SoftBooks</span><small>BY SOFTWARE VALA LIBERIA</small>
+          </div>
+        </div>
+        <div class="nav" id="navBox"></div>
+        <div class="user-chip">
+          <div class="avatar" id="avInit">A</div>
+          <div style="flex: 1">
+            <div class="nm" id="uName">—</div>
+            <div class="rl" id="uRole">—</div>
+          </div>
+          <button
+            onclick="logout()"
+            title="Sign out of demo"
+            class="btn btn-ghost btn-sm"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <div class="main">
+        <div class="topbar">
+          <button
+            class="menu-toggle"
+            aria-label="Toggle navigation"
+            onclick="
+              document.querySelector('.sidebar').classList.toggle('mobile-open')
+            "
+          >
+            ☰
+          </button>
+          <h2 id="pageTitle">Dashboard</h2>
+          <div class="pill"><span class="dot"></span> Live · local demo</div>
+          <div class="live-clock">
+            <div class="time" id="clkTime">--:--:--</div>
+            <div class="date" id="clkDate"></div>
+          </div>
+        </div>
+        <div class="content">
+          <!-- DASHBOARD -->
+          <div class="page active" id="pg-dashboard">
+            <div class="workspace-intro">
+              <div>
+                <h3>Your business at a glance.</h3>
+                <p>Welcome to SoftBooks. Let’s make today a little clearer.</p>
+              </div>
+              <div class="workspace-actions">
+                <button class="btn btn-navy" onclick="openModal('inv')">
+                  + New invoice</button
+                ><button class="btn btn-ghost" onclick="openModal('bill')">
+                  + Record bill
+                </button>
+              </div>
+            </div>
+            <div class="grid kpi-grid">
+              <div class="card kpi">
+                <div class="ico-box">💰</div>
+                <div class="lbl">Total Revenue</div>
+                <div class="val" id="kRev">$0</div>
+                <div class="chg up">▲ 12.4% vs last month</div>
+              </div>
+              <div class="card kpi">
+                <div class="ico-box">🧾</div>
+                <div class="lbl">Total Expenses</div>
+                <div class="val" id="kExp">$0</div>
+                <div class="chg dn">▲ 3.1% vs last month</div>
+              </div>
+              <div class="card kpi">
+                <div class="ico-box">📈</div>
+                <div class="lbl">Net Profit</div>
+                <div class="val" id="kNet">$0</div>
+                <div class="chg up">▲ 8.7% margin</div>
+              </div>
+              <div class="card kpi">
+                <div class="ico-box">🏦</div>
+                <div class="lbl">Cash on Hand</div>
+                <div class="val" id="kCash">$0</div>
+                <div class="chg up">▲ 5.2% this week</div>
+              </div>
+            </div>
+            <div class="grid two-col">
+              <div class="card">
+                <h4 style="margin-bottom: 14px; color: var(--navy-800)">
+                  Revenue vs Expenses — current year
+                </h4>
+                <canvas id="chMain" height="120"></canvas>
+              </div>
+              <div class="card">
+                <h4 style="margin-bottom: 14px; color: var(--navy-800)">
+                  Expense Breakdown
+                </h4>
+                <canvas id="chPie" height="220"></canvas>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 18px">
+              <div class="toolbar">
+                <h3>Recent Transactions</h3>
+                <button class="btn btn-navy btn-sm" onclick="openModal('txn')">
+                  + Add Transaction
+                </button>
+              </div>
+              <div id="recentTxns"></div>
+            </div>
+          </div>
+
+          <!-- CHART OF ACCOUNTS -->
+          <div class="page" id="pg-coa">
+            <div class="card">
+              <div class="toolbar">
+                <h3>Chart of Accounts</h3>
+                <button class="btn btn-navy btn-sm" onclick="openModal('acct')">
+                  + New Account
+                </button>
+              </div>
+              <div id="coaTable"></div>
+            </div>
+          </div>
+
+          <!-- INVOICES -->
+          <div class="page" id="pg-invoices">
+            <div class="card">
+              <div class="toolbar">
+                <h3>Invoices (Sales)</h3>
+                <input
+                  class="search"
+                  placeholder="🔍 Search invoices…"
+                  oninput="renderInvoices(this.value)"
+                /><button
+                  class="btn btn-navy btn-sm"
+                  onclick="openModal('inv')"
+                >
+                  + New Invoice
+                </button>
+              </div>
+              <div id="invTable"></div>
+            </div>
+          </div>
+
+          <!-- BILLS -->
+          <div class="page" id="pg-bills">
+            <div class="card">
+              <div class="toolbar">
+                <h3>Bills (Purchases / Expenses)</h3>
+                <button class="btn btn-navy btn-sm" onclick="openModal('bill')">
+                  + New Bill
+                </button>
+              </div>
+              <div id="billTable"></div>
+            </div>
+          </div>
+
+          <!-- CUSTOMERS -->
+          <div class="page" id="pg-customers">
+            <div class="card">
+              <div class="toolbar">
+                <h3>Customers</h3>
+                <button class="btn btn-navy btn-sm" onclick="openModal('cust')">
+                  + New Customer
+                </button>
+              </div>
+              <div id="custTable"></div>
+            </div>
+          </div>
+
+          <!-- VENDORS -->
+          <div class="page" id="pg-vendors">
+            <div class="card">
+              <div class="toolbar">
+                <h3>Vendors</h3>
+                <button class="btn btn-navy btn-sm" onclick="openModal('vend')">
+                  + New Vendor
+                </button>
+              </div>
+              <div id="vendTable"></div>
+            </div>
+          </div>
+
+          <!-- JOURNAL -->
+          <div class="page" id="pg-journal">
+            <div class="card">
+              <div class="toolbar">
+                <h3>Journal Entries</h3>
+                <button class="btn btn-navy btn-sm" onclick="openModal('je')">
+                  + New Journal Entry
+                </button>
+              </div>
+              <div id="jeTable"></div>
+            </div>
+          </div>
+
+          <!-- REPORTS -->
+          <div class="page" id="pg-reports">
+            <div class="grid kpi-grid">
+              <div class="card kpi">
+                <div class="lbl">Profit & Loss</div>
+                <div class="val" id="rNet">$0</div>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  style="margin-top: 8px"
+                  onclick="genReport('pl')"
+                >
+                  Generate Report
+                </button>
+              </div>
+              <div class="card kpi">
+                <div class="lbl">Balance Sheet</div>
+                <div class="val" id="rAssets">$0</div>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  style="margin-top: 8px"
+                  onclick="genReport('bs')"
+                >
+                  Generate Report
+                </button>
+              </div>
+              <div class="card kpi">
+                <div class="lbl">A/R Outstanding</div>
+                <div class="val" id="rAR">$0</div>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  style="margin-top: 8px"
+                  onclick="genReport('ar')"
+                >
+                  Generate Report
+                </button>
+              </div>
+              <div class="card kpi">
+                <div class="lbl">A/P Outstanding</div>
+                <div class="val" id="rAP">$0</div>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  style="margin-top: 8px"
+                  onclick="genReport('ap')"
+                >
+                  Generate Report
+                </button>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 18px">
+              <h3 style="margin-bottom: 14px; color: var(--navy-900)">
+                Report Output
+              </h3>
+              <div id="reportOut">
+                <div class="empty">
+                  Select a report above to generate it in real time.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- USER MANAGEMENT -->
+          <div class="page" id="pg-users">
+            <div class="card">
+              <div class="toolbar">
+                <h3>User Management</h3>
+                <button
+                  class="btn btn-navy btn-sm"
+                  id="btnAddUser"
+                  onclick="openModal('user')"
+                >
+                  + Create User
+                </button>
+              </div>
+              <p
+                id="userHint"
+                style="
+                  font-size: 12.5px;
+                  color: var(--muted);
+                  margin-bottom: 12px;
+                "
+              ></p>
+              <div id="userTable"></div>
+            </div>
+          </div>
+
+          <!-- SETTINGS -->
+          <div class="page" id="pg-pos"><div id="posRoot"></div></div>
+          <div class="page" id="pg-settings">
+            <div class="card" style="max-width: 640px">
+              <h3 style="margin-bottom: 16px; color: var(--navy-900)">
+                Company Settings
+              </h3>
+              <div class="form-row">
+                <div class="field">
+                  <label>Company Name</label
+                  ><input id="setCo" value="SoftBooks Enterprises Ltd." />
+                </div>
+                <div class="field">
+                  <label>Fiscal Year</label
+                  ><select id="setFY">
+                    <option>Jan – Dec</option>
+                    <option>Apr – Mar</option>
+                    <option>Jul – Jun</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Base Currency</label
+                ><select id="setCur">
+                  <option>USD — US Dollar</option>
+                  <option>LRD — Liberian Dollar</option>
+                  <option>EUR — Euro</option>
+                  <option>GBP — Pound</option>
+                  <option>KES — Kenya Shilling</option>
+                  <option>NGN — Naira</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Tax Rate (%)</label
+                ><input id="setTax" type="number" value="16" />
+              </div>
+              <button class="btn btn-navy" onclick="saveSettings()">
+                Save Settings
+              </button>
+              <hr class="hr" />
+              <button class="btn btn-ghost" onclick="exportBooks()">
+                Download data backup
+              </button>
+              <button class="btn btn-danger" onclick="resetDemo()">
+                Reset All Demo Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    <div class="modal-bg" id="modalBg">
+      <div class="modal" id="modalBox"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      /* ============================================================
+   SoftBooks — Application Engine (real-time, localStorage)
+   Role hierarchy: Super Admin > Admin > Standard User
+   ============================================================ */
+      const fmt = (n) =>
+        new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: DB?.settings?.currency?.slice(0, 3) || "USD",
+        }).format(Number(n || 0));
+      const today = () => new Date().toISOString().slice(0, 10);
+      const store = {
+        get(k, d) {
+          try {
+            const v = localStorage.getItem("fms_" + k);
+            return v ? JSON.parse(v) : d;
+          } catch (e) {
+            return d;
+          }
+        },
+        set(k, v) {
+          localStorage.setItem("fms_" + k, JSON.stringify(v));
+          renderAll();
+        },
+      };
+      let session = null;
+      let DB = store.get("db", null);
+
+      /* ---------- SEED DATA (first run) ---------- */
+      function seed() {
+        DB = {
+          users: [
+            {
+              id: 1,
+              name: "System Super Admin",
+              email: "super@softbooks.example",
+              role: "super",
+              status: "Active",
+              created: "2026-01-01",
+            },
+            {
+              id: 2,
+              name: "Finance Admin",
+              email: "admin@softbooks.example",
+              role: "admin",
+              status: "Active",
+              created: "2026-01-05",
+            },
+            {
+              id: 3,
+              name: "Accountant User",
+              email: "user@softbooks.example",
+              role: "user",
+              status: "Active",
+              created: "2026-02-12",
+            },
+          ],
+          accounts: [
+            {
+              no: "1000",
+              name: "Operating Bank Account",
+              type: "Asset",
+              bal: 148250.0,
+            },
+            { no: "1010", name: "Petty Cash", type: "Asset", bal: 2500.0 },
+            {
+              no: "1100",
+              name: "Accounts Receivable",
+              type: "Asset",
+              bal: 31200.0,
+            },
+            { no: "1200", name: "Inventory", type: "Asset", bal: 56800.0 },
+            {
+              no: "2000",
+              name: "Accounts Payable",
+              type: "Liability",
+              bal: 22450.0,
+            },
+            { no: "2100", name: "VAT Payable", type: "Liability", bal: 6180.0 },
+            { no: "3000", name: "Owner Equity", type: "Equity", bal: 200000.0 },
+            {
+              no: "3100",
+              name: "Retained Earnings",
+              type: "Equity",
+              bal: 44120.0,
+            },
+            { no: "4000", name: "Sales Revenue", type: "Revenue", bal: 0 },
+            { no: "4100", name: "Service Revenue", type: "Revenue", bal: 0 },
+            { no: "5000", name: "Cost of Goods Sold", type: "Expense", bal: 0 },
+            { no: "6000", name: "Rent Expense", type: "Expense", bal: 0 },
+            { no: "6100", name: "Salaries & Wages", type: "Expense", bal: 0 },
+            { no: "6200", name: "Utilities Expense", type: "Expense", bal: 0 },
+            { no: "6300", name: "Office Supplies", type: "Expense", bal: 0 },
+          ],
+          customers: [
+            {
+              id: 1,
+              name: "Acme Corp",
+              email: "billing@acme.com",
+              phone: "+1 555-0100",
+              bal: 8200,
+            },
+            {
+              id: 2,
+              name: "Nairobi Traders",
+              email: "ap@nairobitraders.co.ke",
+              phone: "+254 700 222 111",
+              bal: 15000,
+            },
+            {
+              id: 3,
+              name: "BlueSky LLC",
+              email: "accounts@bluesky.io",
+              phone: "+1 555-0187",
+              bal: 8000,
+            },
+          ],
+          vendors: [
+            {
+              id: 1,
+              name: "Staple Supplies Co.",
+              email: "sales@staplesupplies.com",
+              phone: "+1 555-0200",
+            },
+            {
+              id: 2,
+              name: "Metropolis Realty",
+              email: "rent@metrorealty.com",
+              phone: "+1 555-0330",
+            },
+            {
+              id: 3,
+              name: "PowerGrid Utilities",
+              email: "biz@powergrid.com",
+              phone: "+1 555-0440",
+            },
+          ],
+          invoices: [],
+          bills: [],
+          journals: [],
+        };
+        let invNo = 1001,
+          billNo = 501;
+        [
+          ["Acme Corp", 18400, "Paid"],
+          ["Nairobi Traders", 22600, "Sent"],
+          ["BlueSky LLC", 9800, "Overdue"],
+          ["Acme Corp", 15450, "Paid"],
+          ["Nairobi Traders", 18700, "Sent"],
+        ].forEach(([c, a, s], i) => {
+          DB.invoices.push({
+            id: invNo,
+            no: "INV-" + invNo++,
+            customer: c,
+            amount: a,
+            status: s,
+            date: "2026-0" + (Math.floor(i / 2) + 6) + "-1" + (i + 2),
+            due: "2026-09-30",
+          });
+        });
+        [
+          ["Metropolis Realty", 4500, "Paid", "Rent Expense"],
+          ["Staple Supplies Co.", 1280, "Due", "Office Supplies"],
+          ["PowerGrid Utilities", 940, "Paid", "Utilities Expense"],
+          ["Staple Supplies Co.", 2670, "Overdue", "Cost of Goods Sold"],
+          ["PowerGrid Utilities", 1150, "Due", "Utilities Expense"],
+        ].forEach(([v, a, s, cat], i) => {
+          DB.bills.push({
+            id: billNo,
+            no: "BILL-" + billNo++,
+            vendor: v,
+            amount: a,
+            status: s,
+            category: cat,
+            date: "2026-0" + (Math.floor(i / 2) + 6) + "-0" + (i + 3),
+          });
+        });
+        [
+          ["JE-001", "2026-09-02", "Monthly rent accrual", 4500],
+          ["JE-002", "2026-09-10", "Payroll run", 12800],
+          ["JE-003", "2026-09-15", "Inventory purchase", 2670],
+        ].forEach(([no, d, m, a]) => {
+          DB.journals.push({
+            no,
+            date: d,
+            memo: m,
+            amount: a,
+            postedBy: "Finance Admin",
+          });
+        });
+        store.set("db", DB);
+      }
+
+      /* ---------- AUTH & ROLES ---------- */
+      const ROLE_LABEL = {
+        super: "Super Admin",
+        admin: "Admin",
+        user: "Standard User",
+      };
+      function doLogin() {
+        const role = document.getElementById("loginRole").value;
+        const email = role + "@softbooks.example";
+        session = DB.users.find((u) => u.role === role) || {
+          name: ROLE_LABEL[role],
+          email,
+          role,
+        };
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        document.getElementById("uName").textContent = session.name;
+        document.getElementById("uRole").textContent = ROLE_LABEL[session.role];
+        document.getElementById("avInit").textContent =
+          session.name[0].toUpperCase();
+        buildNav();
+        renderAll();
+        goPage("dashboard");
+        toast("Welcome back, " + session.name + " ✔");
+      }
+      function logout() {
+        location.reload();
+      }
+      const canCreate = (r) =>
+        session &&
+        (session.role === "super"
+          ? r === "admin" || r === "user"
+          : session.role === "admin"
+            ? r === "user"
+            : false);
+
+      /* ---------- NAV ---------- */
+      const NAV = [
+        ["pos", "▣", "Point of Sale"],
+        ["dashboard", "⌂", "Dashboard"],
+        ["", "—", "CORE BOOKS"],
+        ["coa", "▦", "Chart of Accounts"],
+        ["invoices", "🧾", "Invoices"],
+        ["bills", "📄", "Bills"],
+        ["journal", "⚖", "Journal Entries"],
+        ["", "—", "CONTACTS"],
+        ["customers", "👥", "Customers"],
+        ["vendors", "🚚", "Vendors"],
+        ["", "—", "INSIGHTS"],
+        ["reports", "📊", "Reports"],
+        ["", "—", "SYSTEM"],
+        ["users", "🛡", "User Management"],
+        ["settings", "⚙", "Settings"],
+      ];
+      function buildNav() {
+        const box = document.getElementById("navBox");
+        box.innerHTML = NAV.map(([id, ico, label]) =>
+          id === ""
+            ? `<div class="nav-title">${label}</div>`
+            : `<a data-pg="${id}" onclick="goPage('${id}')"><span class="ico">${ico}</span>${label}</a>`,
+        ).join("");
+      }
+      function goPage(id) {
+        document.querySelector(".sidebar").classList.remove("mobile-open");
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById("pg-" + id).classList.add("active");
+        document
+          .querySelectorAll(".nav a")
+          .forEach((a) => a.classList.toggle("active", a.dataset.pg === id));
+        document.getElementById("pageTitle").textContent = NAV.find(
+          (n) => n[0] === id,
+        )[2];
+      }
+
+      /* ---------- REAL-TIME CLOCK ---------- */
+      function tick() {
+        const n = new Date();
+        document.getElementById("clkTime").textContent = n.toLocaleTimeString(
+          "en-US",
+          { hour12: false },
+        );
+        document.getElementById("clkDate").textContent = n.toLocaleDateString(
+          "en-US",
+          { weekday: "long", year: "numeric", month: "long", day: "numeric" },
+        );
+      }
+      setInterval(tick, 1000);
+      tick();
+
+      /* ---------- COMPUTATIONS ---------- */
+      const totals = () => {
+        const rev = DB.invoices
+          .filter((i) => i.status === "Paid")
+          .reduce((s, i) => s + i.amount, 0);
+        const exp = DB.bills.reduce((s, b) => s + b.amount, 0);
+        const cash =
+          DB.accounts
+            .filter((a) => a.type === "Asset")
+            .reduce((s, a) => s + a.bal, 0) -
+          DB.bills
+            .filter((b) => b.status !== "Paid")
+            .reduce((s, b) => s + b.amount, 0);
+        const ar = DB.invoices
+          .filter((i) => i.status !== "Paid")
+          .reduce((s, i) => s + i.amount, 0);
+        const ap = DB.bills
+          .filter((b) => b.status !== "Paid")
+          .reduce((s, b) => s + b.amount, 0);
+        return { rev, exp, net: rev - exp, cash, ar, ap };
+      };
+
+      /* ---------- RENDERERS ---------- */
+      function renderAll() {
+        if (!session) return;
+        const t = totals();
+        kRev.textContent = fmt(t.rev);
+        kExp.textContent = fmt(t.exp);
+        kNet.textContent = fmt(t.net);
+        kCash.textContent = fmt(t.cash);
+        rNet.textContent = fmt(t.net);
+        rAssets.textContent = fmt(
+          DB.accounts
+            .filter((a) => a.type === "Asset")
+            .reduce((s, a) => s + a.bal, 0),
+        );
+        rAR.textContent = fmt(t.ar);
+        rAP.textContent = fmt(t.ap);
+        drawCharts();
+        renderTxns();
+        renderCOA();
+        renderInvoices();
+        renderBills();
+        renderCustomers();
+        renderVendors();
+        renderJEs();
+        renderUsers();
+        if (typeof renderPOS === "function") renderPOS();
+      }
+      function renderTxns() {
+        const rows = [
+          ...DB.invoices.map((i) => ({
+            d: i.date,
+            desc: "Invoice " + i.no + " — " + i.customer,
+            amt: i.amount,
+            cr: true,
+            st: i.status,
+          })),
+          ...DB.bills.map((b) => ({
+            d: b.date,
+            desc: "Bill " + b.no + " — " + b.vendor,
+            amt: b.amount,
+            cr: false,
+            st: b.status,
+          })),
+        ]
+          .sort((a, b) => b.d.localeCompare(a.d))
+          .slice(0, 8);
+        recentTxns.innerHTML = rows.length
+          ? `<table><tr><th>Date</th><th>Description</th><th>Status</th><th class="t-right">Amount</th></tr>` +
+            rows
+              .map(
+                (
+                  r,
+                ) => `<tr><td>${r.d}</td><td>${r.desc}</td><td><span class="badge ${r.st === "Paid" ? "b-paid" : r.st === "Overdue" ? "b-over" : r.st === "Due" ? "b-due" : "b-draft"}">${r.st}</span></td>
+    <td class="t-right money" style="color:${r.cr ? "#15803d" : "#b91c1c"}">${r.cr ? "+" : "−"} ${fmt(r.amt)}</td></tr>`,
+              )
+              .join("") +
+            "</table>"
+          : '<div class="empty">No transactions yet.</div>';
+      }
+      function renderCOA() {
+        const order = {
+          Asset: 1,
+          Liability: 2,
+          Equity: 3,
+          Revenue: 4,
+          Expense: 5,
+        };
+        coaTable.innerHTML =
+          `<table><tr><th>Code</th><th>Account Name</th><th>Type</th><th class="t-right">Balance</th></tr>` +
+          [...DB.accounts]
+            .sort(
+              (a, b) =>
+                order[a.type] - order[b.type] || a.no.localeCompare(b.no),
+            )
+            .map(
+              (
+                a,
+              ) => `<tr><td><b>${a.no}</b></td><td>${a.name}</td><td><span class="badge b-draft">${a.type}</span></td>
+    <td class="t-right money">${fmt(a.bal)}</td></tr>`,
+            )
+            .join("") +
+          "</table>";
+      }
+      function renderInvoices(q = "") {
+        const list = DB.invoices.filter((i) =>
+          (i.customer + i.no).toLowerCase().includes(q.toLowerCase()),
+        );
+        invTable.innerHTML = list.length
+          ? `<table><tr><th>No.</th><th>Customer</th><th>Date</th><th>Due</th><th>Status</th><th class="t-right">Amount</th><th></th></tr>` +
+            list
+              .map(
+                (
+                  i,
+                ) => `<tr><td><b>${i.no}</b></td><td>${i.customer}</td><td>${i.date}</td><td>${i.due}</td>
+    <td><span class="badge ${i.status === "Paid" ? "b-paid" : i.status === "Overdue" ? "b-over" : "b-due"}">${i.status}</span></td>
+    <td class="t-right money">${fmt(i.amount)}</td>
+    <td class="t-right">${i.status !== "Paid" ? `<button class="btn btn-ghost btn-sm" onclick="markPaid('inv',${i.id})">Mark Paid</button>` : ""}</td></tr>`,
+              )
+              .join("") +
+            "</table>"
+          : '<div class="empty">No invoices found.</div>';
+      }
+      function renderBills() {
+        billTable.innerHTML = DB.bills.length
+          ? `<table><tr><th>No.</th><th>Vendor</th><th>Category</th><th>Date</th><th>Status</th><th class="t-right">Amount</th><th></th></tr>` +
+            DB.bills
+              .map(
+                (
+                  b,
+                ) => `<tr><td><b>${b.no}</b></td><td>${b.vendor}</td><td>${b.category}</td><td>${b.date}</td>
+    <td><span class="badge ${b.status === "Paid" ? "b-paid" : b.status === "Overdue" ? "b-over" : "b-due"}">${b.status}</span></td>
+    <td class="t-right money">${fmt(b.amount)}</td>
+    <td class="t-right">${b.status !== "Paid" ? `<button class="btn btn-ghost btn-sm" onclick="markPaid('bill',${b.id})">Mark Paid</button>` : ""}</td></tr>`,
+              )
+              .join("") +
+            "</table>"
+          : '<div class="empty">No bills yet.</div>';
+      }
+      function renderCustomers() {
+        custTable.innerHTML = DB.customers.length
+          ? `<table><tr><th>Name</th><th>Email</th><th>Phone</th><th class="t-right">Open Balance</th></tr>` +
+            DB.customers
+              .map(
+                (c) =>
+                  `<tr><td><b>${c.name}</b></td><td>${c.email}</td><td>${c.phone}</td><td class="t-right money">${fmt(c.bal)}</td></tr>`,
+              )
+              .join("") +
+            "</table>"
+          : '<div class="empty">No customers yet.</div>';
+      }
+      function renderVendors() {
+        vendTable.innerHTML = DB.vendors.length
+          ? `<table><tr><th>Name</th><th>Email</th><th>Phone</th></tr>` +
+            DB.vendors
+              .map(
+                (v) =>
+                  `<tr><td><b>${v.name}</b></td><td>${v.email}</td><td>${v.phone}</td></tr>`,
+              )
+              .join("") +
+            "</table>"
+          : '<div class="empty">No vendors yet.</div>';
+      }
+      function renderJEs() {
+        jeTable.innerHTML = DB.journals.length
+          ? `<table><tr><th>Entry No.</th><th>Date</th><th>Memo</th><th>Posted By</th><th class="t-right">Amount</th></tr>` +
+            DB.journals
+              .map(
+                (j) =>
+                  `<tr><td><b>${j.no}</b></td><td>${j.date}</td><td>${j.memo}</td><td>${j.postedBy}</td><td class="t-right money">${fmt(j.amount)}</td></tr>`,
+              )
+              .join("") +
+            "</table>"
+          : '<div class="empty">No journal entries yet.</div>';
+      }
+      function renderUsers() {
+        const mine = DB.users.filter((u) =>
+          session.role === "super"
+            ? true
+            : session.role === "admin"
+              ? u.role !== "super"
+              : u.id === session.id,
+        );
+        const rc = { super: "b-super", admin: "b-admin", user: "b-user" };
+        userTable.innerHTML =
+          `<table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr>` +
+          mine
+            .map(
+              (
+                u,
+              ) => `<tr><td><b>${u.name}</b></td><td>${u.email}</td><td><span class="badge ${rc[u.role]}">${ROLE_LABEL[u.role]}</span></td>
+    <td>${u.status}</td><td>${u.created}</td>
+    <td class="t-right">${u.role !== "super" && session.role !== "user" ? `<button class="btn btn-danger btn-sm" onclick="delUser(${u.id})">Remove</button>` : ""}</td></tr>`,
+            )
+            .join("") +
+          "</table>";
+        btnAddUser.style.display =
+          session.role === "user" ? "none" : "inline-block";
+        userHint.textContent =
+          session.role === "super"
+            ? "👑 Super Admin: you can create Admin and Standard User accounts."
+            : session.role === "admin"
+              ? "🛡 Admin: you can create Standard User accounts only."
+              : "👤 Standard User: read-only access to assigned books.";
+      }
+      function markPaid(kind, id) {
+        const arr = kind === "inv" ? DB.invoices : DB.bills;
+        const item = arr.find((x) => x.id === id);
+        if (!item) return;
+        item.status = "Paid";
+        if (kind === "inv") {
+          const c = DB.customers.find((c) => c.name === item.customer);
+          if (c) c.bal = Math.max(0, c.bal - item.amount);
+          DB.journals.push({
+            no: "JE-" + String(DB.journals.length + 1).padStart(3, "0"),
+            date: today(),
+            memo: "Payment received — " + item.no,
+            amount: item.amount,
+            postedBy: session.name,
+          });
+        }
+        store.set("db", DB);
+        toast(item.no + " marked as paid ✔");
+      }
+      function delUser(id) {
+        const u = DB.users.find((x) => x.id === id);
+        if (u && !canCreate(u.role))
+          return toast("⚠ Your role cannot remove this user");
+        if (confirm("Remove " + u.name + "?")) {
+          DB.users = DB.users.filter((x) => x.id !== id);
+          store.set("db", DB);
+          toast("User removed");
+        }
+      }
+
+      /* ---------- CHARTS ---------- */
+      let chMain, chPie;
+      function drawCharts() {
+        if (!window.Chart) return;
+        const months = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        const year = new Date().getFullYear();
+        const monthly = (items) =>
+          months.map((_, m) =>
+            items
+              .filter(
+                (x) =>
+                  Number(x.date.slice(0, 4)) === year &&
+                  Number(x.date.slice(5, 7)) === m + 1,
+              )
+              .reduce((s, x) => s + x.amount, 0),
+          );
+        const rev = monthly(DB.invoices.filter((x) => x.status === "Paid"));
+        const exp = monthly(DB.bills);
+        if (chMain) chMain.destroy();
+        chMain = new Chart(chMainEl, {
+          type: "bar",
+          data: {
+            labels: months,
+            datasets: [
+              {
+                label: "Revenue",
+                data: rev,
+                backgroundColor: "#1f4e83",
+                borderRadius: 6,
+              },
+              {
+                label: "Expenses",
+                data: exp,
+                backgroundColor: "#8eb8e8",
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            plugins: { legend: { position: "bottom" } },
+            scales: { y: { ticks: { callback: (v) => "$" + v / 1000 + "k" } } },
+          },
+        });
+        if (chPie) chPie.destroy();
+        chPie = new Chart(chPieEl, {
+          type: "doughnut",
+          data: {
+            labels: [...new Set(DB.bills.map((b) => b.category))],
+            datasets: [
+              {
+                data: [...new Set(DB.bills.map((b) => b.category))].map((c) =>
+                  DB.bills
+                    .filter((b) => b.category === c)
+                    .reduce((s, b) => s + b.amount, 0),
+                ),
+                backgroundColor: [
+                  "#102d50",
+                  "#1f4e83",
+                  "#2d6eae",
+                  "#4d87c2",
+                  "#8eb8e8",
+                ],
+                borderWidth: 2,
+                borderColor: "#fff",
+              },
+            ],
+          },
+          options: { plugins: { legend: { position: "bottom" } } },
+        });
+      }
+      const chMainEl = document.getElementById("chMain"),
+        chPieEl = document.getElementById("chPie");
+
+      /* ---------- REPORTS ---------- */
+      function genReport(kind) {
+        const t = totals();
+        let html = "";
+        if (kind === "pl") {
+          const revA = DB.invoices.filter((i) => i.status === "Paid");
+          const expA = DB.bills;
+          html = `<div class="report-box"><h4>Profit & Loss Statement — as of ${today()}</h4>
+      <table><tr><th>Revenue</th><th class="t-right">Amount</th></tr>
+      ${revA.map((i) => `<tr><td>${i.customer} (${i.no})</td><td class="t-right money">${fmt(i.amount)}</td></tr>`).join("")}
+      <tr><td><b>Total Revenue</b></td><td class="t-right money"><b>${fmt(t.rev)}</b></td></tr></table>
+      <hr class="hr"><table><tr><th>Expenses</th><th class="t-right">Amount</th></tr>
+      ${expA.map((b) => `<tr><td>${b.category} — ${b.vendor}</td><td class="t-right money">${fmt(b.amount)}</td></tr>`).join("")}
+      <tr><td><b>Total Expenses</b></td><td class="t-right money"><b>${fmt(t.exp)}</b></td></tr></table>
+      <hr class="hr"><table><tr><td style="font-size:15px"><b>NET ${t.net >= 0 ? "PROFIT" : "LOSS"}</b></td>
+      <td class="t-right money" style="font-size:15px;color:${t.net >= 0 ? "#15803d" : "#b91c1c"}"><b>${fmt(t.net)}</b></td></tr></table></div>`;
+        } else if (kind === "bs") {
+          const assets = DB.accounts.filter((a) => a.type === "Asset"),
+            liab = DB.accounts.filter((a) => a.type === "Liability"),
+            eq = DB.accounts.filter((a) => a.type === "Equity");
+          const s = (arr) => arr.reduce((x, a) => x + a.bal, 0);
+          html = `<div class="report-box"><h4>Balance Sheet — as of ${today()}</h4>
+      <table><tr><th>Assets</th><th class="t-right">Amount</th></tr>${assets.map((a) => `<tr><td>${a.name}</td><td class="t-right money">${fmt(a.bal)}</td></tr>`).join("")}
+      <tr><td><b>Total Assets</b></td><td class="t-right money"><b>${fmt(s(assets))}</b></td></tr></table><hr class="hr">
+      <table><tr><th>Liabilities</th><th class="t-right">Amount</th></tr>${liab.map((a) => `<tr><td>${a.name}</td><td class="t-right money">${fmt(a.bal)}</td></tr>`).join("")}
+      <tr><td><b>Total Liabilities</b></td><td class="t-right money"><b>${fmt(s(liab))}</b></td></tr></table><hr class="hr">
+      <table><tr><th>Equity</th><th class="t-right">Amount</th></tr>${eq.map((a) => `<tr><td>${a.name}</td><td class="t-right money">${fmt(a.bal)}</td></tr>`).join("")}
+      <tr><td><b>Total Equity</b></td><td class="t-right money"><b>${fmt(s(eq) + t.net)}</b></td></tr></table></div>`;
+        } else if (kind === "ar") {
+          const open = DB.invoices.filter((i) => i.status !== "Paid");
+          html = `<div class="report-box"><h4>Accounts Receivable Aging</h4><table><tr><th>Invoice</th><th>Customer</th><th>Status</th><th class="t-right">Balance</th></tr>
+      ${open.map((i) => `<tr><td>${i.no}</td><td>${i.customer}</td><td><span class="badge ${i.status === "Overdue" ? "b-over" : "b-due"}">${i.status}</span></td><td class="t-right money">${fmt(i.amount)}</td></tr>`).join("") || '<tr><td colspan="4" class="empty">No outstanding invoices 🎉</td></tr>'}
+      <tr><td colspan="3"><b>Total A/R</b></td><td class="t-right money"><b>${fmt(t.ar)}</b></td></tr></table></div>`;
+        } else {
+          const open = DB.bills.filter((b) => b.status !== "Paid");
+          html = `<div class="report-box"><h4>Accounts Payable Aging</h4><table><tr><th>Bill</th><th>Vendor</th><th>Status</th><th class="t-right">Balance</th></tr>
+      ${open.map((b) => `<tr><td>${b.no}</td><td>${b.vendor}</td><td><span class="badge ${b.status === "Overdue" ? "b-over" : "b-due"}">${b.status}</span></td><td class="t-right money">${fmt(b.amount)}</td></tr>`).join("") || '<tr><td colspan="4" class="empty">No outstanding bills 🎉</td></tr>'}
+      <tr><td colspan="3"><b>Total A/P</b></td><td class="t-right money"><b>${fmt(t.ap)}</b></td></tr></table></div>`;
+        }
+        reportOut.innerHTML = html;
+        toast("Report generated in real time ✔");
+      }
+
+      /* ---------- MODALS & ACTIONS ---------- */
+      const opt = (arr, fn) => arr.map(fn).join("");
+      function openModal(kind) {
+        const m = document.getElementById("modalBox");
+        let h = "";
+        if (kind === "inv")
+          h = `<h3>🧾 New Invoice</h3>
+    <div class="field"><label>Customer</label><select id="f_cust">${opt(DB.customers, (c) => `<option>${c.name}</option>`)}</select></div>
+    <div class="form-row"><div class="field"><label>Amount (${DB.settings?.currency?.slice(0, 3) || "USD"})</label><input id="f_amt" type="number" step="0.01" placeholder="0.00"></div>
+    <div class="field"><label>Due Date</label><input id="f_due" type="date" value="${today()}"></div></div>
+    <button class="btn btn-navy" style="width:100%" onclick="saveInvoice()">Create Invoice</button>`;
+        else if (kind === "bill")
+          h = `<h3>📄 New Bill</h3>
+    <div class="field"><label>Vendor</label><select id="f_vend">${opt(DB.vendors, (v) => `<option>${v.name}</option>`)}</select></div>
+    <div class="field"><label>Expense Category</label><select id="f_cat">${opt(
+      DB.accounts.filter((a) => a.type === "Expense"),
+      (a) => `<option>${a.name}</option>`,
+    )}</select></div>
+    <div class="field"><label>Amount (${DB.settings?.currency?.slice(0, 3) || "USD"})</label><input id="f_amt" type="number" step="0.01" placeholder="0.00"></div>
+    <button class="btn btn-navy" style="width:100%" onclick="saveBill()">Create Bill</button>`;
+        else if (kind === "cust")
+          h = `<h3>👥 New Customer</h3>
+    <div class="field"><label>Company Name</label><input id="f_nm" placeholder="e.g. Acme Corp"></div>
+    <div class="form-row"><div class="field"><label>Email</label><input id="f_em" type="email"></div>
+    <div class="field"><label>Phone</label><input id="f_ph"></div></div>
+    <button class="btn btn-navy" style="width:100%" onclick="saveCustomer()">Save Customer</button>`;
+        else if (kind === "vend")
+          h = `<h3>🚚 New Vendor</h3>
+    <div class="field"><label>Vendor Name</label><input id="f_nm"></div>
+    <div class="form-row"><div class="field"><label>Email</label><input id="f_em" type="email"></div>
+    <div class="field"><label>Phone</label><input id="f_ph"></div></div>
+    <button class="btn btn-navy" style="width:100%" onclick="saveVendor()">Save Vendor</button>`;
+        else if (kind === "acct")
+          h = `<h3>▦ New Account</h3>
+    <div class="form-row"><div class="field"><label>Account Code</label><input id="f_no" placeholder="e.g. 6400"></div>
+    <div class="field"><label>Type</label><select id="f_tp"><option>Asset</option><option>Liability</option><option>Equity</option><option>Revenue</option><option>Expense</option></select></div></div>
+    <div class="field"><label>Account Name</label><input id="f_nm" placeholder="e.g. Travel Expense"></div>
+    <div class="field"><label>Opening Balance (${DB.settings?.currency?.slice(0, 3) || "USD"})</label><input id="f_bal" type="number" step="0.01" value="0"></div>
+    <button class="btn btn-navy" style="width:100%" onclick="saveAccount()">Create Account</button>`;
+        else if (kind === "je")
+          h = `<h3>⚖ New Journal Entry</h3>
+    <div class="field"><label>Memo</label><input id="f_memo" placeholder="e.g. Accrue monthly rent"></div>
+    <div class="field"><label>Amount (${DB.settings?.currency?.slice(0, 3) || "USD"})</label><input id="f_amt" type="number" step="0.01"></div>
+    <button class="btn btn-navy" style="width:100%" onclick="saveJE()">Post Entry</button>`;
+        else if (kind === "txn")
+          h = `<h3>💳 Quick Transaction</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Tip: use <b>Invoices</b> for money in and <b>Bills</b> for money out — this keeps your books balanced automatically.</p>
+    <button class="btn btn-ghost" style="width:100%;margin-bottom:10px" onclick="closeModal();openModal('inv')">＋ Money In (Invoice)</button>
+    <button class="btn btn-ghost" style="width:100%" onclick="closeModal();openModal('bill')">－ Money Out (Bill)</button>`;
+        else if (kind === "user") {
+          const opts =
+            session.role === "super"
+              ? `<option value="admin">Admin</option><option value="user">Standard User</option>`
+              : `<option value="user">Standard User</option>`;
+          h = `<h3>🛡 Create User</h3>
+    <div class="field"><label>Full Name</label><input id="f_nm"></div>
+    <div class="field"><label>Email</label><input id="f_em" type="email"></div>
+    <div class="form-row"><div class="field"><label>Role</label><select id="f_role">${opts}</select></div>
+    <div class="field"><label>Password</label><input id="f_pw" type="password" placeholder="••••••••"></div></div>
+    <button class="btn btn-navy" style="width:100%" onclick="saveUser()">Create Account</button>`;
+        }
+        m.innerHTML =
+          h +
+          `<div style="text-align:center;margin-top:14px"><a style="color:var(--muted);font-size:13px;cursor:pointer" onclick="closeModal()">Cancel</a></div>`;
+        document.getElementById("modalBg").classList.add("open");
+      }
+      function closeModal() {
+        document.getElementById("modalBg").classList.remove("open");
+      }
+      document.getElementById("modalBg").addEventListener("click", (e) => {
+        if (e.target.id === "modalBg") closeModal();
+      });
+      const gv = (id) => document.getElementById(id).value.trim();
+
+      function saveInvoice() {
+        const amt = parseFloat(gv("f_amt"));
+        if (!Number.isFinite(amt) || amt <= 0)
+          return toast("⚠ Enter an amount");
+        const id = Date.now();
+        DB.invoices.push({
+          id,
+          no: "INV-" + id.toString().slice(-5),
+          customer: gv("f_cust"),
+          amount: amt,
+          status: "Sent",
+          date: today(),
+          due: gv("f_due") || today(),
+        });
+        const c = DB.customers.find((c) => c.name === gv("f_cust"));
+        if (c) c.bal += amt;
+        store.set("db", DB);
+        closeModal();
+        toast("Invoice created ✔");
+      }
+      function saveBill() {
+        const amt = parseFloat(gv("f_amt"));
+        if (!Number.isFinite(amt) || amt <= 0)
+          return toast("⚠ Enter an amount");
+        const id = Date.now();
+        DB.bills.push({
+          id,
+          no: "BILL-" + id.toString().slice(-5),
+          vendor: gv("f_vend"),
+          amount: amt,
+          status: "Due",
+          category: gv("f_cat"),
+          date: today(),
+        });
+        store.set("db", DB);
+        closeModal();
+        toast("Bill created ✔");
+      }
+      function saveCustomer() {
+        if (!gv("f_nm")) return toast("⚠ Name required");
+        DB.customers.push({
+          id: Date.now(),
+          name: gv("f_nm"),
+          email: gv("f_em"),
+          phone: gv("f_ph"),
+          bal: 0,
+        });
+        store.set("db", DB);
+        closeModal();
+        toast("Customer added ✔");
+      }
+      function saveVendor() {
+        if (!gv("f_nm")) return toast("⚠ Name required");
+        DB.vendors.push({
+          id: Date.now(),
+          name: gv("f_nm"),
+          email: gv("f_em"),
+          phone: gv("f_ph"),
+        });
+        store.set("db", DB);
+        closeModal();
+        toast("Vendor added ✔");
+      }
+      function saveAccount() {
+        if (!gv("f_no") || !gv("f_nm"))
+          return toast("⚠ Code and name required");
+        DB.accounts.push({
+          no: gv("f_no"),
+          name: gv("f_nm"),
+          type: gv("f_tp"),
+          bal: parseFloat(gv("f_bal")) || 0,
+        });
+        store.set("db", DB);
+        closeModal();
+        toast("Account created ✔");
+      }
+      function saveJE() {
+        const amt = parseFloat(gv("f_amt"));
+        if (!Number.isFinite(amt) || amt <= 0 || !gv("f_memo"))
+          return toast("⚠ Memo & amount required");
+        DB.journals.push({
+          no: "JE-" + String(DB.journals.length + 1).padStart(3, "0"),
+          date: today(),
+          memo: gv("f_memo"),
+          amount: amt,
+          postedBy: session.name,
+        });
+        store.set("db", DB);
+        closeModal();
+        toast("Journal entry posted ✔");
+      }
+      function saveUser() {
+        const role = gv("f_role");
+        if (!gv("f_nm") || !gv("f_em")) return toast("⚠ Name & email required");
+        if (!canCreate(role))
+          return toast(
+            "⚠ Your role cannot create " + ROLE_LABEL[role] + " accounts",
+          );
+        DB.users.push({
+          id: Date.now(),
+          name: gv("f_nm"),
+          email: gv("f_em"),
+          role,
+          status: "Active",
+          created: today(),
+        });
+        store.set("db", DB);
+        closeModal();
+        toast(ROLE_LABEL[role] + ' "' + gv("f_nm") + '" created ✔');
+      }
+      function toast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(t._h);
+        t._h = setTimeout(() => (t.style.display = "none"), 2600);
+      }
+
+      /* ---------- BOOT ---------- */
+      if (!DB) seed();
+    </script>
+    <script src="softbooks.js"></script>
+    <link rel="stylesheet" href="pos.css" />
+    <script src="pos.js"></script>
+    <div id="posPrint" aria-hidden="true"></div>
+  </body>
+</html>
